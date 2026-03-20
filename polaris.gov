@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Polaris Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #05050a;
+    --surface: #0d0d18;
+    --surface2: #13131f;
+    --border: rgba(110,80,255,0.18);
+    --accent: #7c5cfc;
+    --accent2: #a78bfa;
+    --accent3: #38bdf8;
+    --glow: rgba(124,92,252,0.35);
+    --text: #e8e4ff;
+    --muted: #6e6a8a;
+    --free: #34d399;
+    --paid: #f59e0b;
+    --warn: #f87171;
+    --untested: #94a3b8;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Starfield ── */
+  #stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(124,92,252,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 80% 100%, rgba(56,189,248,0.06) 0%, transparent 60%);
+  }
+
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+    animation: twinkle var(--d, 3s) ease-in-out infinite alternate;
+    opacity: 0;
+  }
+  @keyframes twinkle {
+    from { opacity: var(--min-op, 0.1); transform: scale(1); }
+    to   { opacity: var(--max-op, 0.7); transform: scale(1.4); }
+  }
+
+  /* ── Layout ── */
+  .page { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; padding: 48px 24px 80px; }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.7s ease both;
+  }
+  .logo-line {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    margin-bottom: 8px;
+  }
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 0 28px var(--glow);
+  }
+  h1 {
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, var(--accent2) 0%, var(--accent3) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .tagline {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* ── Script Cards ── */
+  .scripts {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    margin-bottom: 36px;
+    animation: fadeUp 0.7s 0.15s ease both;
+  }
+  .script-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    position: relative; overflow: hidden;
+    transition: border-color 0.25s, transform 0.2s;
+  }
+  .script-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .script-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--glow), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .script-card:hover::before { opacity: 1; }
+  .sc-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.15em;
+    color: var(--muted); text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .sc-name { font-size: 1.2rem; font-weight: 700; margin-bottom: 10px; }
+  .sc-url {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem; color: var(--muted);
+    word-break: break-all; line-height: 1.5;
+  }
+  .sc-badge {
+    display: inline-block;
+    padding: 2px 8px; border-radius: 20px; font-size: 0.62rem;
+    font-family: 'Space Mono', monospace; letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+  .badge-universal { background: rgba(124,92,252,0.18); color: var(--accent2); }
+  .badge-mm2       { background: rgba(56,189,248,0.15); color: var(--accent3); }
+
+  /* ── Copy Button ── */
+  .copy-btn {
+    margin-top: 12px;
+    padding: 6px 14px;
+    background: rgba(124,92,252,0.12);
+    border: 1px solid rgba(124,92,252,0.3);
+    border-radius: 8px;
+    color: var(--accent2);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .copy-btn:hover { background: rgba(124,92,252,0.22); border-color: var(--accent); }
+  .copy-btn.copied { color: var(--free); border-color: var(--free); background: rgba(52,211,153,0.1); }
+
+  /* ── Executor Grid ── */
+  .section-title {
+    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--muted); font-family: 'Space Mono', monospace;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .executor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin-bottom: 36px;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+  .exec-group {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .exec-group-header {
+    font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; margin-bottom: 10px;
+    font-family: 'Space Mono', monospace;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .dot-free   { background: var(--free); box-shadow: 0 0 6px var(--free); }
+  .dot-paid   { background: var(--paid); box-shadow: 0 0 6px var(--paid); }
+  .dot-warn   { background: var(--warn); box-shadow: 0 0 6px var(--warn); }
+  .dot-untested { background: var(--untested); }
+
+  .exec-item {
+    font-size: 0.78rem; color: var(--text);
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .exec-item:last-child { border-bottom: none; }
+  .exec-note {
+    font-size: 0.6rem; color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    margin-left: auto;
+  }
+
+  /* ── Loader Card ── */
+  .loader-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    animation: fadeUp 0.7s 0.45s ease both;
+  }
+  .loader-code {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent2);
+    line-height: 1.8;
+    overflow-x: auto;
+    margin: 12px 0;
+    white-space: pre;
+  }
+  .loader-note {
+    font-size: 0.72rem; color: var(--muted); line-height: 1.6;
+    font-family: 'Space Mono', monospace;
+  }
+  .loader-note span { color: var(--accent2); }
+
+  /* ── Animations ── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center; margin-top: 48px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem; color: var(--muted); letter-spacing: 0.1em;
+  }
+
+  @media (max-width: 520px) {
+    .scripts { grid-template-columns: 1fr; }
+    .executor-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-line">
+      <div class="logo-icon">✦</div>
+      <h1>POLARIS HUB</h1>
+    </div>
+    <p class="tagline">Universal Lua Script Loader · v1.0</p>
+  </div>
+
+  <!-- Script Cards -->
+  <div class="section-title">Scripts</div>
+  <div class="scripts">
+    <div class="script-card">
+      <div class="sc-label">Loaded on all games</div>
+      <div class="sc-name">Universal</div>
+      <span class="sc-badge badge-universal">Universal</span>
+      <div class="sc-url">vursqhub/ss · universal | polaris.gov</div>
+      <button class="copy-btn" onclick="copy(this, `loadstring(game:HttpGet('https://raw.githubusercontent.com/vursqhub/ss/refs/heads/main/universal%20%7C%20polaris.gov'))()`)" >⧉ Copy Loadstring</button>
+    </div>
+    <div class="script-card">
+      <div class="sc-label">MM2 Only</div>
+      <div class="sc-name">Murder Mystery 2</div>
+      <span class="sc-badge badge-mm2">MM2</span>
+      <div class="sc-url">vursqhub/mm2 · polaris.gov</div>
+      <button class="copy-btn" onclick="copy(this, `loadstring(game:HttpGet('https://raw.githubusercontent.com/vursqhub/mm2/refs/heads/main/polaris.gov'))()`)" >⧉ Copy Loadstring</button>
+    </div>
+  </div>
+
+  <!-- Executor Grid -->
+  <div class="section-title">Supported Executors</div>
+  <div class="executor-grid">
+
+    <div class="exec-group">
+      <div class="exec-group-header">
+        <span class="dot dot-free"></span> iOS / Android Free
+      </div>
+      <div class="exec-item">Delta</div>
+      <div class="exec-item">Arceus X</div>
+      <div class="exec-item">100% UNC <span class="exec-note">any</span></div>
+    </div>
+
+    <div class="exec-group">
+      <div class="exec-group-header">
+        <span class="dot dot-paid"></span> iOS / Android Paid
+      </div>
+      <div class="exec-item">Arceus X V5</div>
+    </div>
+
+    <div class="exec-group">
+      <div class="exec-group-header">
+        <span class="dot dot-free"></span> PC Free
+      </div>
+      <div class="exec-item">Swift</div>
+      <div class="exec-item">Volcano</div>
+      <div class="exec-item">Velocity</div>
+      <div class="exec-item">Nucleus</div>
+      <div class="exec-item">Valex</div>
+      <div class="exec-item">Bunni.lol</div>
+    </div>
+
+    <div class="exec-group">
+      <div class="exec-group-header">
+        <span class="dot dot-paid"></span> PC Paid
+      </div>
+      <div class="exec-item">Potassium <span class="exec-note">Win11</span></div>
+      <div class="exec-item">Wave</div>
+      <div class="exec-item">Seliware</div>
+      <div class="exec-item">Chocosploit</div>
+      <div class="exec-item">100% UNC <span class="exec-note">any</span></div>
+    </div>
+
+    <div class="exec-group">
+      <div class="exec-group-header">
+        <span class="dot dot-free"></span> Mac Free
+      </div>
+      <div class="exec-item">Hydrogen</div>
+    </div>
+
+    <div class="exec-group">
+      <div class="exec-group-header">
+        <span class="dot dot-warn"></span> Not Tested
+      </div>
+      <div class="exec-item">Solara</div>
+      <div class="exec-item">Xeno</div>
+      <div class="exec-item">JJsploit</div>
+    </div>
+
+  </div>
+
+  <!-- Loader File Card -->
+  <div class="section-title">Loader Script</div>
+  <div class="loader-card">
+    <p style="font-size:0.82rem; margin-bottom:4px; font-weight:600;">Auto-detects executor &amp; game — paste once, works everywhere.</p>
+    <p class="loader-note">Copy the <span>polaris_loader.lua</span> file into your executor and run it. It will:</p>
+    <div class="loader-code">1.  Identify your executor via identifyexecutor()
+2.  Block unsupported / untested executors with a notification
+3.  Detect Murder Mystery 2 by PlaceId (142823291)
+4.  Load MM2 script if in MM2, otherwise load Universal</div>
+    <p class="loader-note" style="margin-top:8px;">
+      Fully UNC executors not listed above are <span>automatically allowed</span> via UNC flag detection.
+    </p>
+  </div>
+
+  <div class="footer">POLARIS HUB · made by vursq · ✦</div>
+</div>
+
+<script>
+  // Stars
+  const wrap = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 0.5;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${Math.random()*100}%; left:${Math.random()*100}%;
+      --d:${(Math.random()*4+2).toFixed(1)}s;
+      --min-op:${(Math.random()*0.15).toFixed(2)};
+      --max-op:${(Math.random()*0.5+0.2).toFixed(2)};
+      animation-delay:${(Math.random()*5).toFixed(1)}s;
+    `;
+    wrap.appendChild(s);
+  }
+
+  // Copy helper
+  function copy(btn, text) {
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✔ Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = '⧉ Copy Loadstring';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
